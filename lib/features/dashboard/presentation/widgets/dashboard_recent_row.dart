@@ -1,8 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:keeply/core/theme/app_theme.dart';
+import 'package:keeply/shared/widgets/node_cards/node_card_base.dart';
+import 'package:keeply/shared/widgets/node_cards/node_card_thumbnail.dart';
 
-const kDashboardNodePlaceholder = 'assets/images/space_placeholder.jpg';
+export 'package:keeply/shared/widgets/node_cards/node_card_thumbnail.dart'
+    show kDashboardNodePlaceholder, kNodeCardPlaceholder;
 
 List<Widget> separatedRecentRows(List<Widget> rows) {
   if (rows.isEmpty) return const [];
@@ -27,13 +29,13 @@ class DashboardRecentRow extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     required this.semanticsLabel,
-    this.imageAsset = kDashboardNodePlaceholder,
+    this.imageAsset = kNodeCardPlaceholder,
     this.imageUrl,
   });
 
-  static const imageWidth = 80.0;
-  static const imageHeight = 64.0;
-  static const imageRadius = 14.0;
+  static const imageWidth = NodeCardThumbnail.rowWidth;
+  static const imageHeight = NodeCardThumbnail.rowHeight;
+  static const imageRadius = NodeCardThumbnail.rowRadius;
 
   final String title;
   final String subtitle;
@@ -44,77 +46,15 @@ class DashboardRecentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.tokens.colors;
-    final spacing = AppTheme.tokens.spacing;
-
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: spacing.md),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(imageRadius),
-                child: _buildThumbnail(),
-              ),
-              SizedBox(width: spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: colors.secondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (subtitle.isNotEmpty) ...[
-                      SizedBox(height: spacing.xs),
-                      Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward,
-                size: 20,
-                color: colors.textTertiary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildThumbnail() {
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
-      return CachedNetworkImage(
-        imageUrl: imageUrl!,
-        width: imageWidth,
-        height: imageHeight,
-        fit: BoxFit.cover,
-        errorWidget: (_, __, ___) => Image.asset(
-          imageAsset,
-          width: imageWidth,
-          height: imageHeight,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-
-    return Image.asset(
-      imageAsset,
-      width: imageWidth,
-      height: imageHeight,
-      fit: BoxFit.cover,
+    return NodeCardBase(
+      layout: NodeCardLayout.horizontal,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+      semanticsLabel: semanticsLabel,
+      imageUrl: imageUrl,
+      imageAsset: imageAsset,
+      showTrailingArrow: true,
     );
   }
 }

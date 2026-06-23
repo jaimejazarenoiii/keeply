@@ -18,6 +18,10 @@ import 'package:keeply/features/storage/presentation/pages/item_form_page.dart';
 import 'package:keeply/features/storage/presentation/pages/move_destination_page.dart';
 import 'package:keeply/features/storage/presentation/pages/space_form_page.dart';
 import 'package:keeply/features/storage/presentation/pages/spaces_list_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:keeply/core/di/service_locator.dart';
+import 'package:keeply/features/search/presentation/bloc/search_bloc.dart';
+import 'package:keeply/features/search/presentation/pages/search_page.dart';
 import 'package:keeply/features/subscription/presentation/pages/subscription_status_page.dart';
 
 class AppRouter {
@@ -53,6 +57,13 @@ class AppRouter {
           GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardPage(),
+          ),
+          GoRoute(
+            path: '/search',
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<SearchBloc>()..add(const SearchStarted()),
+              child: const SearchPage(),
+            ),
           ),
           GoRoute(
             path: '/spaces',

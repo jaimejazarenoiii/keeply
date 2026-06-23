@@ -152,9 +152,7 @@ class _LoadedDashboard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DashboardHeader(
-                    onSearchTap: () {
-                      // Dedicated search view will be wired here.
-                    },
+                    onSearchTap: () => context.push('/search'),
                   ),
                   SizedBox(height: spacing.lg),
                   const DashboardSearchPrompt(),

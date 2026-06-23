@@ -30,7 +30,14 @@ import 'package:keeply/features/storage/presentation/bloc/storage_form_cubit.dar
 import 'package:keeply/features/subscription/data/subscription_api.dart';
 import 'package:keeply/features/subscription/data/subscription_repository_impl.dart';
 import 'package:keeply/features/subscription/domain/subscription_repository.dart';
+import 'package:keeply/features/search/data/recent_search_store.dart';
+import 'package:keeply/features/search/data/search_api.dart';
+import 'package:keeply/features/search/data/search_hierarchy_resolver.dart';
+import 'package:keeply/features/search/data/search_repository_impl.dart';
+import 'package:keeply/features/search/domain/search_repository.dart';
+import 'package:keeply/features/search/presentation/bloc/search_bloc.dart';
 import 'package:keeply/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
 
@@ -64,8 +71,11 @@ Future<void> setupServiceLocator() async {
     ),
   );
 
+  final prefs = await SharedPreferences.getInstance();
+
   sl
     ..registerSingleton<AppConfig>(config)
+    ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<TokenStorage>(tokenStorage)
     ..registerSingleton<Dio>(dio)
     ..registerSingleton<ApiClient>(ApiClient(dio))
@@ -118,5 +128,24 @@ Future<void> setupServiceLocator() async {
     )
     ..registerFactory<SubscriptionCubit>(
       () => SubscriptionCubit(sl<SubscriptionRepository>()),
+    )
+    ..registerLazySingleton<SearchApi>(() => SearchApi(sl<Dio>()))
+    ..registerLazySingleton<SearchHierarchyResolver>(
+      () => SearchHierarchyResolver(sl<StorageRepository>()),
+    )
+    ..registerLazySingleton<SearchRepository>(
+      () => SearchRepositoryImpl(
+        api: sl<SearchApi>(),
+        hierarchyResolver: sl<SearchHierarchyResolver>(),
+      ),
+    )
+    ..registerLazySingleton<RecentSearchStore>(
+      () => RecentSearchStore(sl<SharedPreferences>()),
+    )
+    ..registerFactory<SearchBloc>(
+      () => SearchBloc(
+        repository: sl<SearchRepository>(),
+        recentSearchStore: sl<RecentSearchStore>(),
+      ),
     );
 }
